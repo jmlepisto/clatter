@@ -3,15 +3,15 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use clatter::bytearray::ByteArray;
 use clatter::crypto::cipher::{AesGcm, ChaChaPoly};
-use clatter::crypto::dh::X25519;
+use clatter::crypto::dh::{X25519, X448};
 use clatter::crypto::hash::{Blake2b, Blake2s, Sha256, Sha512};
 use clatter::crypto::hazmat::rust_crypto_hqc_kem;
 use clatter::crypto::kem::rust_crypto_ml_kem;
 use clatter::handshakepattern::*;
 use clatter::traits::{Cipher, Dh, Hash, Kem};
 use clatter::{
-    rand_core, DualLayerHandshake, Handshaker, HybridHandshakeCore, HybridHandshakeParams,
-    NqHandshakeCore, PqHandshakeCore,
+    rand_core, DualLayerHandshake, Handshaker, HybridDualLayerHandshake, HybridHandshakeCore,
+    HybridHandshakeParams, NqHandshakeCore, PqHandshakeCore,
 };
 
 use crate::{
@@ -64,6 +64,29 @@ fn no_getrandom_smoke_nq_handshakes() {
         no_getrandom_nq_handshake::<X25519, AesGcm, Blake2b>(pattern.clone());
         no_getrandom_nq_handshake::<X25519, AesGcm, Blake2s>(pattern.clone());
     }
+}
+
+#[test]
+fn no_getrandom_smoke_x448_handshakes() {
+    for pattern in nq_handshake_patterns() {
+        no_getrandom_nq_handshake::<X448, ChaChaPoly, Sha256>(pattern);
+    }
+    for pattern in hybrid_handshake_patterns() {
+        no_getrandom_hybrid_handshake::<
+            X448,
+            rust_crypto_ml_kem::MlKem512,
+            rust_crypto_ml_kem::MlKem512,
+            ChaChaPoly,
+            Sha256,
+        >(pattern);
+    }
+    no_getrandom_layer_handshakes::<
+        rust_crypto_ml_kem::MlKem512,
+        rust_crypto_ml_kem::MlKem512,
+        X448,
+        ChaChaPoly,
+        Sha256,
+    >(noise_xx(), noise_pqxx(), true);
 }
 
 #[test]
@@ -224,6 +247,14 @@ fn no_getrandom_dual_layer_handshake<EKEM: Kem, SKEM: Kem, DH: Dh, C: Cipher, H:
     nq_pattern: HandshakePattern,
     pq_pattern: HandshakePattern,
 ) {
+    no_getrandom_layer_handshakes::<EKEM, SKEM, DH, C, H>(nq_pattern, pq_pattern, false);
+}
+
+fn no_getrandom_layer_handshakes<EKEM: Kem, SKEM: Kem, DH: Dh, C: Cipher, H: Hash>(
+    nq_pattern: HandshakePattern,
+    pq_pattern: HandshakePattern,
+    test_hybrid: bool,
+) {
     // -- Prepare NQ handshake --
 
     // Generate static keys
@@ -297,10 +328,20 @@ fn no_getrandom_dual_layer_handshake<EKEM: Kem, SKEM: Kem, DH: Dh, C: Cipher, H:
     }
 
     // -- Prepare dual layer handshake --
-    let mut alice = DualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(alice_nq, alice_pq);
-    let mut bob = DualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(bob_nq, bob_pq);
+    let alice = DualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(
+        alice_nq.clone(),
+        alice_pq.clone(),
+    );
+    let bob =
+        DualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(bob_nq.clone(), bob_pq.clone());
 
     verify_handshake(alice, bob);
+    if test_hybrid {
+        let alice =
+            HybridDualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(alice_nq, alice_pq);
+        let bob = HybridDualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(bob_nq, bob_pq);
+        verify_handshake(alice, bob);
+    }
 }
 
 fn no_getrandom_nq_handshake<DH: Dh, C: Cipher, H: Hash>(pattern: HandshakePattern) {

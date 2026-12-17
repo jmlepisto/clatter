@@ -1,5 +1,5 @@
 use clatter::crypto::cipher::{AesGcm, ChaChaPoly};
-use clatter::crypto::dh::X25519;
+use clatter::crypto::dh::{X25519, X448};
 use clatter::crypto::hash::{Blake2b, Blake2s, Sha256, Sha512};
 use clatter::crypto::hazmat::rust_crypto_hqc_kem;
 use clatter::crypto::kem::rust_crypto_ml_kem;
@@ -32,6 +32,29 @@ fn smoke_nq_handshakes() {
         nq_handshake::<X25519, AesGcm, Blake2b>(pattern.clone());
         nq_handshake::<X25519, AesGcm, Blake2s>(pattern.clone());
     }
+}
+
+#[test]
+fn smoke_x448_handshakes() {
+    for pattern in nq_handshake_patterns() {
+        nq_handshake::<X448, ChaChaPoly, Sha256>(pattern);
+    }
+    for pattern in hybrid_handshake_patterns() {
+        hybrid_handshake::<
+            X448,
+            rust_crypto_ml_kem::MlKem512,
+            rust_crypto_ml_kem::MlKem512,
+            ChaChaPoly,
+            Sha256,
+        >(pattern);
+    }
+    dual_layer_handshakes::<
+        rust_crypto_ml_kem::MlKem512,
+        rust_crypto_ml_kem::MlKem512,
+        X448,
+        ChaChaPoly,
+        Sha256,
+    >(noise_xx(), noise_pqxx());
 }
 
 #[test]

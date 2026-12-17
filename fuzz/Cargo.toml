@@ -17,7 +17,7 @@ rand = "0.8.5"
 
 [dependencies.clatter]
 path = ".."
-features = ["use-rust-crypto-hqc-kem"]
+features = ["use-rust-crypto-hqc-kem", "use-448"]
 
 [[bin]]
 name = "nq_handshake_read"

@@ -329,15 +329,26 @@ fn cacophony_vectors() {
 
     let mut skipped = 0;
     let mut completed = 0;
+    let mut x448_completed = 0;
+    let mut x448_supported = 0;
 
     for v in &vectors.vectors {
+        let (pattern, dh, _, _) = v.parse_protocol_name();
+        if dh == "448" && PATTERNS.contains_key(&pattern) {
+            x448_supported += 1;
+        }
         if verify_vector(v) {
             completed += 1;
+            if dh == "448" {
+                x448_completed += 1;
+            }
         } else {
             skipped += 1;
         }
     }
 
+    assert!(x448_supported > 0, "no supported X448 vectors were found");
+    assert_eq!(x448_completed, x448_supported);
     println!("Cacophony vectors: {completed} completed, {skipped} skipped");
 }
 
