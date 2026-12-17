@@ -112,19 +112,25 @@ does not currently implement *SEEC*.
 ## Protocol Naming and Interoperability
 
 Noise uses the protocol name as a basis for the handshake hash and for this reason it is important for
-cross-implementation compatibility to have consistent naming schemes for the crypto primitives. For all
-the classical ones Noise spec defines the naming but there is no absolute source for naming the PQ ones.
+cross-implementation compatibility to have consistent naming schemes for the crypto primitives. The Noise
+specification defines names for its standard algorithms, but not for the P-curve or PQ extensions.
 
 Thus Clatter proposes and uses the following naming scheme:
 
-| Primitive     | Protocol Name |
-| ---           | ---           |
-| ML-KEM-512    | `MLKEM512`    |
-| ML-KEM-768    | `MLKEM768`    |
-| ML-KEM-1024   | `MLKEM1024`   |
-| HQC-128       | `HQC128`      |
-| HQC-192       | `HQC192`      |
-| HQC-256       | `HQC256`      |
+| Primitive                 | Protocol Name |
+| ---                       | ---           |
+| P-256 (uncompressed SEC1) | `P256`        |
+| P-256 (compressed SEC1)   | `P256C`       |
+| P-384 (uncompressed SEC1) | `P384`        |
+| P-384 (compressed SEC1)   | `P384C`       |
+| P-521 (uncompressed SEC1) | `P521`        |
+| P-521 (compressed SEC1)   | `P521C`       |
+| ML-KEM-512                | `MLKEM512`    |
+| ML-KEM-768                | `MLKEM768`    |
+| ML-KEM-1024               | `MLKEM1024`   |
+| HQC-128                   | `HQC128`      |
+| HQC-192                   | `HQC192`      |
+| HQC-256                   | `HQC256`      |
 
 Clatter also includes the possibility to pick different KEMs for ephemeral and static operations. If the
 same KEM is used for both, the name of the KEM is simply placed in the protocol name in place of the DH algorithm.
