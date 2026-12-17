@@ -41,6 +41,19 @@ This crate tracks Noise protocol framework **revision 34**. As of now we omit su
 X448 is available through the opt-in `use-448` feature. Its RustCrypto implementation is still a pre-release and additional
 caution is advised.
 
+### DH extensions
+
+Clatter supports NIST ECDH extensions by RustCrypto via opt-in features:
+
+* `use-p256`
+* `use-p384`
+* `use-p521`
+
+Each enables an uncompressed SEC1 variant (`P256`, `P384`, or `P521`)
+and a separately named compressed SEC1 variant (`P256C`, `P384C`, or `P521C`).
+
+NIST curves are not part of the original Noise protocol specification and should be enabled with caution.
+
 ### PSK validity rule
 
 Clatter adopts a modified interpretation of the PSK validity rule for post-quantum patterns, the original rule being:

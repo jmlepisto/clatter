@@ -5,4 +5,7 @@ publish = false
 edition = "2021"
 
 [dependencies]
-clatter = { path = "..", features = ["use-rust-crypto-hqc-kem", "use-448"] }
+clatter = { path = "..", features = ["use-rust-crypto-hqc-kem", "use-448", "use-p256", "use-p384", "use-p521"] }
+
+[dev-dependencies]
+snow = { version = "=0.10.3", features = ["use-p256"] }

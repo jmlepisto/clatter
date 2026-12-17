@@ -20,6 +20,8 @@ pub mod aes;
 pub mod chacha;
 
 // DHs
+#[cfg(any(feature = "use-p256", feature = "use-p384", feature = "use-p521"))]
+pub mod nist;
 #[cfg(feature = "use-25519")]
 pub mod x25519;
 #[cfg(feature = "use-448")]

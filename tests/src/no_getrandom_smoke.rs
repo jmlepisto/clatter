@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use clatter::bytearray::ByteArray;
 use clatter::crypto::cipher::{AesGcm, ChaChaPoly};
-use clatter::crypto::dh::{X25519, X448};
+use clatter::crypto::dh::{P256, P256C, P384, P384C, P521, P521C, X25519, X448};
 use clatter::crypto::hash::{Blake2b, Blake2s, Sha256, Sha512};
 use clatter::crypto::hazmat::rust_crypto_hqc_kem;
 use clatter::crypto::kem::rust_crypto_ml_kem;
@@ -87,6 +87,33 @@ fn no_getrandom_smoke_x448_handshakes() {
         ChaChaPoly,
         Sha256,
     >(noise_xx(), noise_pqxx(), true);
+}
+
+#[test]
+fn no_getrandom_smoke_nist_handshakes() {
+    fn check<D: Dh>() {
+        no_getrandom_nq_handshake::<D, ChaChaPoly, Sha256>(noise_xx());
+        no_getrandom_hybrid_handshake::<
+            D,
+            rust_crypto_ml_kem::MlKem512,
+            rust_crypto_ml_kem::MlKem512,
+            ChaChaPoly,
+            Sha256,
+        >(noise_hybrid_xx());
+        no_getrandom_layer_handshakes::<
+            rust_crypto_ml_kem::MlKem512,
+            rust_crypto_ml_kem::MlKem512,
+            D,
+            ChaChaPoly,
+            Sha256,
+        >(noise_xx(), noise_pqxx(), true);
+    }
+    check::<P256>();
+    check::<P256C>();
+    check::<P384>();
+    check::<P384C>();
+    check::<P521>();
+    check::<P521C>();
 }
 
 #[test]

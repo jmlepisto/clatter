@@ -2,13 +2,19 @@
 
 use clatter::constants::MAX_MESSAGE_LEN;
 use clatter::crypto::cipher::{AesGcm, ChaChaPoly};
-use clatter::crypto::dh::{X25519, X448};
+use clatter::crypto::dh::{P256, P256C, P384, P384C, P521, P521C, X25519, X448};
 use clatter::crypto::hash::{Blake2b, Blake2s, Sha256, Sha512};
 use clatter::traits::{Cipher, Dh, Handshaker, Hash};
 use clatter_fuzz::{nq_handshake_patterns, setup_nq_handshake};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
+    verify_with::<P256, ChaChaPoly, Sha256>(data);
+    verify_with::<P256C, ChaChaPoly, Sha256>(data);
+    verify_with::<P384, ChaChaPoly, Sha256>(data);
+    verify_with::<P384C, ChaChaPoly, Sha256>(data);
+    verify_with::<P521, ChaChaPoly, Sha256>(data);
+    verify_with::<P521C, ChaChaPoly, Sha256>(data);
     verify_with::<X448, ChaChaPoly, Sha256>(data);
     verify_with::<X25519, AesGcm, Sha256>(data);
     verify_with::<X25519, AesGcm, Sha512>(data);

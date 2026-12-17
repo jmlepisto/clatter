@@ -68,4 +68,4 @@ jobs:
         run: rustup target add thumbv7em-none-eabihf
 
       - name: Check
-        run: cargo check --no-default-features --features=core,use-448 --target thumbv7em-none-eabihf
+        run: cargo check --no-default-features --features=core,use-448,use-p256,use-p384,use-p521 --target thumbv7em-none-eabihf
