@@ -71,6 +71,9 @@ use-rust-crypto-ml-kem = ["dep:ml-kem"]
 use-rust-crypto-hqc-kem = ["dep:hqc-kem"]
 use-25519 = ["dep:x25519-dalek"]
 use-448 = ["dep:x448", "dep:subtle"]
+use-p256 = ["dep:p256"]
+use-p384 = ["dep:p384"]
+use-p521 = ["dep:p521"]
 
 # docs.rs-specific configuration
 [package.metadata.docs.rs]
@@ -95,6 +98,9 @@ thiserror-no-std = { version = "2.0.2", default-features = false }
 x25519-dalek = { version = "3.0.0", default-features = false, features = ["static_secrets", "zeroize"], optional = true }
 x448 = { version = "=0.14.0-pre.12", default-features = false, features = ["static_secrets"], optional = true }
 subtle = { version = "2.6", default-features = false, optional = true }
+p256 = { version = "0.14.0", default-features = false, features = ["ecdh"], optional = true }
+p384 = { version = "0.14.0", default-features = false, features = ["ecdh"], optional = true }
+p521 = { version = "0.14.1", default-features = false, features = ["ecdh"], optional = true }
 displaydoc = { version = "0.2.5", default-features = false }
 getrandom = { version = "0.3.3", optional = true }
 rand = { version = "0.10.2", default-features = false, features = ["thread_rng"], optional = true }

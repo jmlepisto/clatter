@@ -76,6 +76,8 @@ pub enum DhError {
     KeyGeneration,
     /// Invalid public key
     InvalidPublicKey,
+    /// Invalid private key
+    InvalidPrivateKey,
 }
 
 /// DH operation result type

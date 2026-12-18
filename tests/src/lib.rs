@@ -11,6 +11,9 @@ mod no_getrandom_smoke;
 #[cfg(test)]
 mod x448;
 
+#[cfg(test)]
+mod nist;
+
 const TEST_MESSAGE_BUF_LEN: usize = clatter::constants::MAX_MESSAGE_LEN;
 
 // Shared handshake pattern arrays for use in both smoke test files

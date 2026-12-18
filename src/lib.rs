@@ -64,6 +64,9 @@
 //! | ---                       | ---                                                   | ---       | ---                                                               |
 //! | `use-25519`               | Enable X25519 DH                                      | yes       |                                                                   |
 //! | `use-448`                 | Enable X448 DH                                        | no        | RustCrypto pre-release                                            |
+//! | `use-p256`                | Enable P-256 DH                                       | no        | Uncompressed `P256` and compressed `P256C` SEC1                   |
+//! | `use-p384`                | Enable P-384 DH                                       | no        | Uncompressed `P384` and compressed `P384C` SEC1                   |
+//! | `use-p521`                | Enable P-521 DH                                       | no        | Uncompressed `P521` and compressed `P521C` SEC1                   |
 //! | `use-aes-gcm`             | Enable AES-GCM cipher                                 | yes       |                                                                   |
 //! | `use-chacha20poly1305`    | Enable ChaCha20-Poly1305 cipher                       | yes       |                                                                   |
 //! | `use-sha`                 | Enable SHA-256 and SHA-512 hashing                    | yes       |                                                                   |
@@ -200,6 +203,15 @@ pub mod crypto {
 
     /// Supported DH algorithms
     pub mod dh {
+        #[cfg_attr(docsrs, doc(cfg(feature = "use-p256")))]
+        #[cfg(feature = "use-p256")]
+        pub use crate::crypto_impl::nist::{P256, P256C};
+        #[cfg_attr(docsrs, doc(cfg(feature = "use-p384")))]
+        #[cfg(feature = "use-p384")]
+        pub use crate::crypto_impl::nist::{P384, P384C};
+        #[cfg_attr(docsrs, doc(cfg(feature = "use-p521")))]
+        #[cfg(feature = "use-p521")]
+        pub use crate::crypto_impl::nist::{P521, P521C};
         #[cfg_attr(docsrs, doc(cfg(feature = "use-448")))]
         #[cfg(feature = "use-448")]
         pub use crate::crypto_impl::x448::X448;
