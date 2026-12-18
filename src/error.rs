@@ -74,6 +74,8 @@ pub type KemResult<T> = Result<T, KemError>;
 pub enum DhError {
     /// Error generating keys
     KeyGeneration,
+    /// Invalid public key
+    InvalidPublicKey,
 }
 
 /// DH operation result type

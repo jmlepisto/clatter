@@ -22,6 +22,8 @@ pub mod chacha;
 // DHs
 #[cfg(feature = "use-25519")]
 pub mod x25519;
+#[cfg(feature = "use-448")]
+pub mod x448;
 
 // RNGs
 #[cfg(any(feature = "getrandom", feature = "rand"))]

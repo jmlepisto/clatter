@@ -11,6 +11,7 @@ the protocol name in the test vector to a function call with the correct crypto 
 
 This also means that not all the test vectors are currently verified - only the patterns for
 which we have pre-made support in the `handshakepattern` module.
+The tester enables X448 explicitly and checks applicable Cacophony `448` vectors.
 
 ## Testing
 

@@ -2,7 +2,7 @@
 name = "clatter"
 version = "3.0.0"
 edition = "2024"
-rust-version = "1.85.0"
+rust-version = "1.87.0"
 license = "MIT"
 description = "no_std compatible implementation of Noise protocol framework with Post-Quantum extensions"
 documentation = "https://docs.rs/clatter"
@@ -63,13 +63,14 @@ core = [
 getrandom = ["dep:getrandom"]
 rand = ["dep:rand"]
 
-use-sha = ["sha2"]
-use-blake2 = ["blake2"]
-use-aes-gcm = ["aes-gcm"]
-use-chacha20poly1305 = ["chacha20poly1305"]
-use-rust-crypto-ml-kem = ["ml-kem"]
-use-rust-crypto-hqc-kem = ["hqc-kem"]
-use-25519 = ["x25519-dalek"]
+use-sha = ["dep:sha2"]
+use-blake2 = ["dep:blake2"]
+use-aes-gcm = ["dep:aes-gcm"]
+use-chacha20poly1305 = ["dep:chacha20poly1305"]
+use-rust-crypto-ml-kem = ["dep:ml-kem"]
+use-rust-crypto-hqc-kem = ["dep:hqc-kem"]
+use-25519 = ["dep:x25519-dalek"]
+use-448 = ["dep:x448", "dep:subtle"]
 
 # docs.rs-specific configuration
 [package.metadata.docs.rs]
@@ -92,6 +93,8 @@ hqc-kem = { version = "0.1.0-rc.0", default-features = false, features = ["kgen"
 sha2 = { version = "0.10.9", default-features = false, optional = true }
 thiserror-no-std = { version = "2.0.2", default-features = false }
 x25519-dalek = { version = "3.0.0", default-features = false, features = ["static_secrets", "zeroize"], optional = true }
+x448 = { version = "=0.14.0-pre.12", default-features = false, features = ["static_secrets"], optional = true }
+subtle = { version = "2.6", default-features = false, optional = true }
 displaydoc = { version = "0.2.5", default-features = false }
 getrandom = { version = "0.3.3", optional = true }
 rand = { version = "0.10.2", default-features = false, features = ["thread_rng"], optional = true }

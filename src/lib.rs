@@ -63,6 +63,7 @@
 //! | Feature flag              | Description                                           | Default   | Details                                                           |
 //! | ---                       | ---                                                   | ---       | ---                                                               |
 //! | `use-25519`               | Enable X25519 DH                                      | yes       |                                                                   |
+//! | `use-448`                 | Enable X448 DH                                        | no        | RustCrypto pre-release                                            |
 //! | `use-aes-gcm`             | Enable AES-GCM cipher                                 | yes       |                                                                   |
 //! | `use-chacha20poly1305`    | Enable ChaCha20-Poly1305 cipher                       | yes       |                                                                   |
 //! | `use-sha`                 | Enable SHA-256 and SHA-512 hashing                    | yes       |                                                                   |
@@ -199,6 +200,9 @@ pub mod crypto {
 
     /// Supported DH algorithms
     pub mod dh {
+        #[cfg_attr(docsrs, doc(cfg(feature = "use-448")))]
+        #[cfg(feature = "use-448")]
+        pub use crate::crypto_impl::x448::X448;
         #[cfg_attr(docsrs, doc(cfg(feature = "use-25519")))]
         #[cfg(feature = "use-25519")]
         pub use crate::crypto_impl::x25519::X25519;
