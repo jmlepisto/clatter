@@ -19,6 +19,79 @@ use crate::traits::{Cipher, Dh, Handshaker, HandshakerInternal, Hash, Rng};
 #[cfg(any(feature = "getrandom", feature = "rand"))]
 pub type NqHandshake<DH, C, H> = NqHandshakeCore<DH, C, H, crate::crypto::rng::DefaultRng>;
 
+/// Parameters for initializing a [`NqHandshakeCore`]
+pub struct NqHandshakeParams<'a, DH>
+where
+    DH: Dh,
+{
+    /// Handshake pattern (must be a non-post-quantum pattern)
+    pub pattern: HandshakePattern,
+    /// True if we are the initiator
+    pub initiator: bool,
+    /// Optional prologue data for the handshake
+    pub prologue: Option<&'a [u8]>,
+    /// Our static keys
+    pub s: Option<KeyPair<DH::PubKey, DH::PrivateKey>>,
+    /// Our ephemeral keys - Shouldn't usually be provided manually
+    pub e: Option<KeyPair<DH::PubKey, DH::PrivateKey>>,
+    /// Peer public static key
+    pub rs: Option<DH::PubKey>,
+    /// Peer public ephemeral key - Shouldn't usually be provided manually
+    pub re: Option<DH::PubKey>,
+}
+
+impl<'a, DH> NqHandshakeParams<'a, DH>
+where
+    DH: Dh,
+{
+    /// Create new handshake parameters
+    ///
+    /// # Arguments
+    /// * `pattern` - Handshake pattern
+    /// * `initiator` - True if we are the initiating party
+    pub fn new(pattern: HandshakePattern, initiator: bool) -> Self {
+        Self {
+            pattern,
+            initiator,
+            prologue: None,
+            s: None,
+            e: None,
+            rs: None,
+            re: None,
+        }
+    }
+
+    /// Set handshake prologue bytes
+    pub fn with_prologue(mut self, prologue: &'a [u8]) -> Self {
+        self.prologue = Some(prologue);
+        self
+    }
+
+    /// Set our static keys
+    pub fn with_s(mut self, s: KeyPair<DH::PubKey, DH::PrivateKey>) -> Self {
+        self.s = Some(s);
+        self
+    }
+
+    /// Set our ephemeral keys
+    pub fn with_e(mut self, e: KeyPair<DH::PubKey, DH::PrivateKey>) -> Self {
+        self.e = Some(e);
+        self
+    }
+
+    /// Set peer public static key
+    pub fn with_rs(mut self, rs: DH::PubKey) -> Self {
+        self.rs = Some(rs);
+        self
+    }
+
+    /// Set peer public ephemeral key
+    pub fn with_re(mut self, re: DH::PubKey) -> Self {
+        self.re = Some(re);
+        self
+    }
+}
+
 /// Non-post-quantum Noise handshake core with a generic RNG provider
 #[derive(Clone)]
 pub struct NqHandshakeCore<DH, C, H, RNG>
@@ -73,6 +146,36 @@ where
         rs: Option<DH::PubKey>,
         re: Option<DH::PubKey>,
     ) -> Result<NqHandshakeCore<DH, CIPHER, HASH, RNG>, HandshakeError> {
+        Self::new_with_params(NqHandshakeParams {
+            pattern,
+            initiator,
+            prologue: Some(prologue),
+            s,
+            e,
+            rs,
+            re,
+        })
+    }
+
+    /// Initialize a new non-post-quantum handshake from parameters
+    ///
+    /// # Errors
+    /// * [`HandshakeError::InvalidPattern`] if initialized with a PQ pattern
+    ///
+    /// # Panics
+    /// * If the handshake pattern contains invalid pre-shared keys
+    pub fn new_with_params(
+        params: NqHandshakeParams<'_, DH>,
+    ) -> Result<NqHandshakeCore<DH, CIPHER, HASH, RNG>, HandshakeError> {
+        let NqHandshakeParams {
+            pattern,
+            initiator,
+            prologue,
+            s,
+            e,
+            rs,
+            re,
+        } = params;
         // No KEMs tolerated here
         if pattern.get_type() != HandshakeType::DH {
             return Err(HandshakeError::InvalidPattern(
@@ -83,7 +186,7 @@ where
 
         // Initialize symmetric state and mix in prologue
         let mut ss = SymmetricState::new(&Self::build_name(&pattern));
-        ss.mix_hash(prologue);
+        ss.mix_hash(prologue.unwrap_or(&[]));
 
         // Mix in possible initiator pre-shared keys
         for pre_shared in pattern.get_initiator_pre_shared() {
