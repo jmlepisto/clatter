@@ -10,13 +10,13 @@ const PROLOGUE_BYTES: &[u8] = b"shared prologue bytes";
 
 fn main() {
     let alice_params =
-        HybridHandshakeParams::new(noise_hybrid_nn(), true).with_prologue(PROLOGUE_BYTES);
+        HybridHandshakeParams::new_initiator(noise_hybrid_nn()).with_prologue(PROLOGUE_BYTES);
     let mut alice =
         HybridHandshake::<X25519, MlKem512, MlKem1024, ChaChaPoly, Sha512>::new(alice_params)
             .unwrap();
 
     let bob_params =
-        HybridHandshakeParams::new(noise_hybrid_nn(), false).with_prologue(PROLOGUE_BYTES);
+        HybridHandshakeParams::new_responder(noise_hybrid_nn()).with_prologue(PROLOGUE_BYTES);
     let mut bob =
         HybridHandshake::<X25519, MlKem512, MlKem1024, ChaChaPoly, Sha512>::new(bob_params)
             .unwrap();

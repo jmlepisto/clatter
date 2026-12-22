@@ -20,6 +20,93 @@ use crate::traits::{Cipher, Handshaker, HandshakerInternal, Hash, Kem, Rng};
 pub type PqHandshake<EKEM, SKEM, C, H> =
     PqHandshakeCore<EKEM, SKEM, C, H, crate::crypto::rng::DefaultRng>;
 
+/// Parameters for initializing a [`PqHandshakeCore`]
+pub struct PqHandshakeParams<'a, EKEM, SKEM>
+where
+    EKEM: Kem,
+    SKEM: Kem,
+{
+    /// Handshake pattern (must be a post-quantum pattern)
+    pub pattern: HandshakePattern,
+    /// True if we are the initiator
+    pub initiator: bool,
+    /// Optional prologue data for the handshake
+    pub prologue: Option<&'a [u8]>,
+    /// Our static keys
+    pub s: Option<KeyPair<SKEM::PubKey, SKEM::SecretKey>>,
+    /// Our ephemeral keys - Shouldn't usually be provided manually
+    pub e: Option<KeyPair<EKEM::PubKey, EKEM::SecretKey>>,
+    /// Peer public static key
+    pub rs: Option<SKEM::PubKey>,
+    /// Peer public ephemeral key - Shouldn't usually be provided manually
+    pub re: Option<EKEM::PubKey>,
+}
+
+impl<'a, EKEM, SKEM> PqHandshakeParams<'a, EKEM, SKEM>
+where
+    EKEM: Kem,
+    SKEM: Kem,
+{
+    /// Create new handshake parameters
+    ///
+    /// Prefer [`Self::new_initiator`] or [`Self::new_responder`] when the role is known.
+    ///
+    /// # Arguments
+    /// * `pattern` - Handshake pattern
+    /// * `initiator` - True if we are the initiating party
+    pub fn new(pattern: HandshakePattern, initiator: bool) -> Self {
+        Self {
+            pattern,
+            initiator,
+            prologue: None,
+            s: None,
+            e: None,
+            rs: None,
+            re: None,
+        }
+    }
+
+    /// Create handshake parameters for the initiator.
+    pub fn new_initiator(pattern: HandshakePattern) -> Self {
+        Self::new(pattern, true)
+    }
+
+    /// Create handshake parameters for the responder.
+    pub fn new_responder(pattern: HandshakePattern) -> Self {
+        Self::new(pattern, false)
+    }
+
+    /// Set handshake prologue bytes
+    pub fn with_prologue(mut self, prologue: &'a [u8]) -> Self {
+        self.prologue = Some(prologue);
+        self
+    }
+
+    /// Set our static keys
+    pub fn with_s(mut self, s: KeyPair<SKEM::PubKey, SKEM::SecretKey>) -> Self {
+        self.s = Some(s);
+        self
+    }
+
+    /// Set our ephemeral keys
+    pub fn with_e(mut self, e: KeyPair<EKEM::PubKey, EKEM::SecretKey>) -> Self {
+        self.e = Some(e);
+        self
+    }
+
+    /// Set peer public static key
+    pub fn with_rs(mut self, rs: SKEM::PubKey) -> Self {
+        self.rs = Some(rs);
+        self
+    }
+
+    /// Set peer public ephemeral key
+    pub fn with_re(mut self, re: EKEM::PubKey) -> Self {
+        self.re = Some(re);
+        self
+    }
+}
+
 /// Post-quantum Noise handshake core with a generic RNG provider
 #[derive(Clone)]
 pub struct PqHandshakeCore<EKEM, SKEM, C, H, RNG>
@@ -77,6 +164,36 @@ where
         rs: Option<SKEM::PubKey>,
         re: Option<EKEM::PubKey>,
     ) -> Result<PqHandshakeCore<EKEM, SKEM, CIPHER, HASH, RNG>, HandshakeError> {
+        Self::new_with_params(PqHandshakeParams {
+            pattern,
+            initiator,
+            prologue: Some(prologue),
+            s,
+            e,
+            rs,
+            re,
+        })
+    }
+
+    /// Initialize a new post-quantum handshake from parameters
+    ///
+    /// # Errors
+    /// * [`HandshakeError::InvalidPattern`] if initialized with a NQ pattern
+    ///
+    /// # Panics
+    /// * If the handshake pattern contains invalid pre-shared keys
+    pub fn new_with_params(
+        params: PqHandshakeParams<'_, EKEM, SKEM>,
+    ) -> Result<PqHandshakeCore<EKEM, SKEM, CIPHER, HASH, RNG>, HandshakeError> {
+        let PqHandshakeParams {
+            pattern,
+            initiator,
+            prologue,
+            s,
+            e,
+            rs,
+            re,
+        } = params;
         // Can't KEM without KEM, right
         if pattern.get_type() != HandshakeType::KEM {
             return Err(HandshakeError::InvalidPattern(
@@ -87,7 +204,7 @@ where
 
         // Initialize symmetric state and mix in prologue
         let mut ss = SymmetricState::new(&Self::build_name(&pattern));
-        ss.mix_hash(prologue);
+        ss.mix_hash(prologue.unwrap_or(&[]));
 
         // Mix in possible initiator pre-shared keys
         for pre_shared in pattern.get_initiator_pre_shared() {

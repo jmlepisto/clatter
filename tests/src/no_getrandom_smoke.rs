@@ -11,7 +11,7 @@ use clatter::handshakepattern::*;
 use clatter::traits::{Cipher, Dh, Hash, Kem};
 use clatter::{
     rand_core, DualLayerHandshake, Handshaker, HybridDualLayerHandshake, HybridHandshakeCore,
-    HybridHandshakeParams, NqHandshakeCore, PqHandshakeCore,
+    HybridHandshakeParams, NqHandshakeCore, NqHandshakeParams, PqHandshakeCore, PqHandshakeParams,
 };
 
 use crate::{
@@ -378,27 +378,17 @@ fn no_getrandom_nq_handshake<DH: Dh, C: Cipher, H: Hash>(pattern: HandshakePatte
     let bob_s = DH::genkey_rng(&mut DummyRng).unwrap();
     let bob_s_pub = bob_s.public.clone();
 
-    let mut alice = NqHandshakeCore::<DH, C, H, DummyRng>::new(
-        pattern.clone(),
-        b"Spinning round and round",
-        true,
-        Some(alice_s),
-        None,
-        Some(bob_s_pub),
-        None,
-    )
-    .unwrap();
+    let alice_params = NqHandshakeParams::new(pattern.clone(), true)
+        .with_prologue(b"Spinning round and round")
+        .with_s(alice_s)
+        .with_rs(bob_s_pub);
+    let mut alice = NqHandshakeCore::<DH, C, H, DummyRng>::new_with_params(alice_params).unwrap();
 
-    let mut bob = NqHandshakeCore::<DH, C, H, DummyRng>::new(
-        pattern,
-        b"Spinning round and round",
-        false,
-        Some(bob_s),
-        None,
-        Some(alice_s_pub),
-        None,
-    )
-    .unwrap();
+    let bob_params = NqHandshakeParams::new(pattern, false)
+        .with_prologue(b"Spinning round and round")
+        .with_s(bob_s)
+        .with_rs(alice_s_pub);
+    let mut bob = NqHandshakeCore::<DH, C, H, DummyRng>::new_with_params(bob_params).unwrap();
 
     // Push PSKs every time. No harm done if the pattern doesn't use those.
     for psk in PSKS {
@@ -416,27 +406,19 @@ fn no_getrandom_pq_handshake<EKEM: Kem, SKEM: Kem, C: Cipher, H: Hash>(pattern: 
     let bob_keys = SKEM::genkey_rng(&mut DummyRng).unwrap();
     let bob_pub = bob_keys.public.clone();
 
-    let mut alice = PqHandshakeCore::<EKEM, SKEM, C, H, DummyRng>::new(
-        pattern.clone(),
-        b"Stumbling all around",
-        true,
-        Some(alice_keys),
-        None,
-        Some(bob_pub),
-        None,
-    )
-    .unwrap();
+    let alice_params = PqHandshakeParams::new(pattern.clone(), true)
+        .with_prologue(b"Stumbling all around")
+        .with_s(alice_keys)
+        .with_rs(bob_pub);
+    let mut alice =
+        PqHandshakeCore::<EKEM, SKEM, C, H, DummyRng>::new_with_params(alice_params).unwrap();
 
-    let mut bob = PqHandshakeCore::<EKEM, SKEM, C, H, DummyRng>::new(
-        pattern,
-        b"Stumbling all around",
-        false,
-        Some(bob_keys),
-        None,
-        Some(alice_pub),
-        None,
-    )
-    .unwrap();
+    let bob_params = PqHandshakeParams::new(pattern, false)
+        .with_prologue(b"Stumbling all around")
+        .with_s(bob_keys)
+        .with_rs(alice_pub);
+    let mut bob =
+        PqHandshakeCore::<EKEM, SKEM, C, H, DummyRng>::new_with_params(bob_params).unwrap();
 
     // Push PSKs every time. No harm done if the pattern doesn't use those.
     for psk in PSKS {

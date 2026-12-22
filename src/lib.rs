@@ -89,30 +89,18 @@
 //! use clatter::crypto::kem::rust_crypto_ml_kem::{MlKem1024, MlKem512};
 //! use clatter::handshakepattern::noise_pqnn;
 //! use clatter::traits::Handshaker;
-//! use clatter::PqHandshake;
+//! use clatter::{PqHandshake, PqHandshakeParams};
 //!
 //!
-//! let mut alice = PqHandshake::<MlKem512, MlKem1024, ChaChaPoly, Sha512>::new(
-//!     noise_pqnn(),
-//!     &[],
-//!     true,
-//!     None,
-//!     None,
-//!     None,
-//!     None,
-//! )
-//! .unwrap();
+//! let alice_params = PqHandshakeParams::new_initiator(noise_pqnn());
+//! let mut alice =
+//!     PqHandshake::<MlKem512, MlKem1024, ChaChaPoly, Sha512>::new_with_params(alice_params)
+//!         .unwrap();
 //!
-//! let mut bob = PqHandshake::<MlKem512, MlKem1024, ChaChaPoly, Sha512>::new(
-//!     noise_pqnn(),
-//!     &[],
-//!     false,
-//!     None,
-//!     None,
-//!     None,
-//!     None,
-//! )
-//! .unwrap();
+//! let bob_params = PqHandshakeParams::new_responder(noise_pqnn());
+//! let mut bob =
+//!     PqHandshake::<MlKem512, MlKem1024, ChaChaPoly, Sha512>::new_with_params(bob_params)
+//!         .unwrap();
 //!
 //! // Handshake message buffers
 //! let mut buf_alice = [0u8; 4096];
@@ -180,8 +168,8 @@ pub mod transportstate;
 pub use handshakestate::dual_layer::DualLayerHandshake;
 pub use handshakestate::hybrid::{HybridHandshakeCore, HybridHandshakeParams};
 pub use handshakestate::hybrid_dual_layer::HybridDualLayerHandshake;
-pub use handshakestate::nq::NqHandshakeCore;
-pub use handshakestate::pq::PqHandshakeCore;
+pub use handshakestate::nq::{NqHandshakeCore, NqHandshakeParams};
+pub use handshakestate::pq::{PqHandshakeCore, PqHandshakeParams};
 pub use rand_core;
 pub use traits::Handshaker;
 use zeroize::{Zeroize, ZeroizeOnDrop};
