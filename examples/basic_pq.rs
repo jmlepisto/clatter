@@ -1,32 +1,20 @@
-use clatter::PqHandshake;
 use clatter::crypto::cipher::ChaChaPoly;
 use clatter::crypto::hash::Sha512;
 use clatter::crypto::kem::rust_crypto_ml_kem::{MlKem512, MlKem1024};
 use clatter::handshakepattern::noise_pqnn;
 use clatter::traits::Handshaker;
+use clatter::{PqHandshake, PqHandshakeParams};
 
 fn main() {
-    let mut alice = PqHandshake::<MlKem512, MlKem1024, ChaChaPoly, Sha512>::new(
-        noise_pqnn(),
-        &[],
-        true,
-        None,
-        None,
-        None,
-        None,
-    )
-    .unwrap();
+    let alice_params = PqHandshakeParams::new_initiator(noise_pqnn());
+    let mut alice =
+        PqHandshake::<MlKem512, MlKem1024, ChaChaPoly, Sha512>::new_with_params(alice_params)
+            .unwrap();
 
-    let mut bob = PqHandshake::<MlKem512, MlKem1024, ChaChaPoly, Sha512>::new(
-        noise_pqnn(),
-        &[],
-        false,
-        None,
-        None,
-        None,
-        None,
-    )
-    .unwrap();
+    let bob_params = PqHandshakeParams::new_responder(noise_pqnn());
+    let mut bob =
+        PqHandshake::<MlKem512, MlKem1024, ChaChaPoly, Sha512>::new_with_params(bob_params)
+            .unwrap();
 
     // Handshake message buffers
     let mut buf_alice = [0u8; 4096];

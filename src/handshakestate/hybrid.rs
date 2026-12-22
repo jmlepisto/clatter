@@ -54,6 +54,8 @@ where
 {
     /// Create new handshake parameters
     ///
+    /// Prefer [`Self::new_initiator`] or [`Self::new_responder`] when the role is known.
+    ///
     /// # Arguments
     /// * `pattern` - Handshake pattern
     /// * `initiator` - True if we are the initiating party
@@ -71,6 +73,16 @@ where
             rs_kem: None,
             re_kem: None,
         }
+    }
+
+    /// Create handshake parameters for the initiator.
+    pub fn new_initiator(pattern: HandshakePattern) -> Self {
+        Self::new(pattern, true)
+    }
+
+    /// Create handshake parameters for the responder.
+    pub fn new_responder(pattern: HandshakePattern) -> Self {
+        Self::new(pattern, false)
     }
 
     /// Set handshake prologue bytes

@@ -7,7 +7,7 @@ use clatter::handshakepattern::*;
 use clatter::traits::{Cipher, Dh, Hash, Kem};
 use clatter::{
     DualLayerHandshake, Handshaker, HybridDualLayerHandshake, HybridHandshake,
-    HybridHandshakeParams, NqHandshake, PqHandshake,
+    HybridHandshakeParams, NqHandshake, NqHandshakeParams, PqHandshake, PqHandshakeParams,
 };
 
 use crate::{
@@ -16,6 +16,117 @@ use crate::{
 };
 
 const PSKS: &[[u8; 32]] = &[[0; 32], [1; 32], [2; 32], [3; 32]];
+
+#[test]
+fn role_specific_builder_constructors() {
+    type Nq = NqHandshake<X25519, ChaChaPoly, Sha256>;
+    type Pq =
+        PqHandshake<rust_crypto_ml_kem::MlKem512, rust_crypto_ml_kem::MlKem512, ChaChaPoly, Sha256>;
+    type Hybrid = HybridHandshake<
+        X25519,
+        rust_crypto_ml_kem::MlKem512,
+        rust_crypto_ml_kem::MlKem512,
+        ChaChaPoly,
+        Sha256,
+    >;
+
+    let dh_keys = X25519::genkey().unwrap();
+    let kem_keys = rust_crypto_ml_kem::MlKem512::genkey().unwrap();
+    let prologue = b"role-specific constructors";
+
+    let alice = Nq::new_with_params(
+        NqHandshakeParams::new_initiator(noise_nk())
+            .with_prologue(prologue)
+            .with_rs(dh_keys.public),
+    )
+    .unwrap();
+    let bob = Nq::new_with_params(
+        NqHandshakeParams::new_responder(noise_nk())
+            .with_prologue(prologue)
+            .with_s(dh_keys.clone()),
+    )
+    .unwrap();
+    assert!(alice.is_initiator() && alice.is_write_turn());
+    assert!(!bob.is_initiator() && !bob.is_write_turn());
+    verify_handshake(alice, bob);
+
+    let alice = Pq::new_with_params(
+        PqHandshakeParams::new_initiator(noise_pqnk())
+            .with_prologue(prologue)
+            .with_rs(kem_keys.public.clone()),
+    )
+    .unwrap();
+    let bob = Pq::new_with_params(
+        PqHandshakeParams::new_responder(noise_pqnk())
+            .with_prologue(prologue)
+            .with_s(kem_keys.clone()),
+    )
+    .unwrap();
+    assert!(alice.is_initiator() && alice.is_write_turn());
+    assert!(!bob.is_initiator() && !bob.is_write_turn());
+    verify_handshake(alice, bob);
+
+    let alice = Hybrid::new(
+        HybridHandshakeParams::new_initiator(noise_hybrid_nk())
+            .with_prologue(prologue)
+            .with_rs(dh_keys.public)
+            .with_rs_kem(kem_keys.public.clone()),
+    )
+    .unwrap();
+    let bob = Hybrid::new(
+        HybridHandshakeParams::new_responder(noise_hybrid_nk())
+            .with_prologue(prologue)
+            .with_s(dh_keys)
+            .with_s_kem(kem_keys),
+    )
+    .unwrap();
+    assert!(alice.is_initiator() && alice.is_write_turn());
+    assert!(!bob.is_initiator() && !bob.is_write_turn());
+    verify_handshake(alice, bob);
+}
+
+#[test]
+fn handshake_builders_preserve_constructor_errors() {
+    use clatter::error::HandshakeError;
+
+    type Nq = NqHandshake<X25519, ChaChaPoly, Sha256>;
+    type Pq =
+        PqHandshake<rust_crypto_ml_kem::MlKem512, rust_crypto_ml_kem::MlKem512, ChaChaPoly, Sha256>;
+    assert!(matches!(
+        Nq::new_with_params(NqHandshakeParams::new_initiator(noise_pqnn())),
+        Err(HandshakeError::InvalidPattern(..))
+    ));
+    assert!(matches!(
+        Nq::new_with_params(NqHandshakeParams::new_responder(noise_nk())),
+        Err(HandshakeError::MissingMaterial)
+    ));
+    assert!(matches!(
+        Pq::new_with_params(PqHandshakeParams::new_responder(noise_nn())),
+        Err(HandshakeError::InvalidPattern(..))
+    ));
+    assert!(matches!(
+        Pq::new_with_params(PqHandshakeParams::new_initiator(noise_pqnk())),
+        Err(HandshakeError::MissingMaterial)
+    ));
+}
+
+#[test]
+fn handshake_builders_interoperate_with_legacy_constructors() {
+    type Nq = NqHandshake<X25519, ChaChaPoly, Sha256>;
+    type Pq =
+        PqHandshake<rust_crypto_ml_kem::MlKem512, rust_crypto_ml_kem::MlKem512, ChaChaPoly, Sha256>;
+
+    let alice = Nq::new_with_params(
+        NqHandshakeParams::new_initiator(noise_nn()).with_e(X25519::genkey().unwrap()),
+    )
+    .unwrap();
+    let bob = Nq::new(noise_nn(), &[], false, None, None, None, None).unwrap();
+    verify_handshake(alice, bob);
+
+    let alice = Pq::new(noise_pqnn(), &[], true, None, None, None, None).unwrap();
+    let bob = Pq::new_with_params(PqHandshakeParams::new_responder(noise_pqnn())).unwrap();
+    verify_handshake(alice, bob);
+}
 
 #[test]
 fn smoke_nq_handshakes() {
@@ -341,27 +452,17 @@ fn nq_handshake<DH: Dh, C: Cipher, H: Hash>(pattern: HandshakePattern) {
     let bob_s = DH::genkey().unwrap();
     let bob_s_pub = bob_s.public.clone();
 
-    let mut alice = NqHandshake::<DH, C, H>::new(
-        pattern.clone(),
-        b"Spinning round and round",
-        true,
-        Some(alice_s),
-        None,
-        Some(bob_s_pub),
-        None,
-    )
-    .unwrap();
+    let alice_params = NqHandshakeParams::new(pattern.clone(), true)
+        .with_prologue(b"Spinning round and round")
+        .with_s(alice_s)
+        .with_rs(bob_s_pub);
+    let mut alice = NqHandshake::<DH, C, H>::new_with_params(alice_params).unwrap();
 
-    let mut bob = NqHandshake::<DH, C, H>::new(
-        pattern,
-        b"Spinning round and round",
-        false,
-        Some(bob_s),
-        None,
-        Some(alice_s_pub),
-        None,
-    )
-    .unwrap();
+    let bob_params = NqHandshakeParams::new(pattern, false)
+        .with_prologue(b"Spinning round and round")
+        .with_s(bob_s)
+        .with_rs(alice_s_pub);
+    let mut bob = NqHandshake::<DH, C, H>::new_with_params(bob_params).unwrap();
 
     // Push PSKs every time. No harm done if the pattern doesn't use those.
     for psk in PSKS {
@@ -379,27 +480,17 @@ fn pq_handshake<EKEM: Kem, SKEM: Kem, C: Cipher, H: Hash>(pattern: HandshakePatt
     let bob_keys = SKEM::genkey().unwrap();
     let bob_pub = bob_keys.public.clone();
 
-    let mut alice = PqHandshake::<EKEM, SKEM, C, H>::new(
-        pattern.clone(),
-        b"Stumbling all around",
-        true,
-        Some(alice_keys),
-        None,
-        Some(bob_pub),
-        None,
-    )
-    .unwrap();
+    let alice_params = PqHandshakeParams::new(pattern.clone(), true)
+        .with_prologue(b"Stumbling all around")
+        .with_s(alice_keys)
+        .with_rs(bob_pub);
+    let mut alice = PqHandshake::<EKEM, SKEM, C, H>::new_with_params(alice_params).unwrap();
 
-    let mut bob = PqHandshake::<EKEM, SKEM, C, H>::new(
-        pattern,
-        b"Stumbling all around",
-        false,
-        Some(bob_keys),
-        None,
-        Some(alice_pub),
-        None,
-    )
-    .unwrap();
+    let bob_params = PqHandshakeParams::new(pattern, false)
+        .with_prologue(b"Stumbling all around")
+        .with_s(bob_keys)
+        .with_rs(alice_pub);
+    let mut bob = PqHandshake::<EKEM, SKEM, C, H>::new_with_params(bob_params).unwrap();
 
     // Push PSKs every time. No harm done if the pattern doesn't use those.
     for psk in PSKS {
