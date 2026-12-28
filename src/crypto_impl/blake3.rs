@@ -1,9 +1,16 @@
 use crate::bytearray::{ByteArray, SensitiveByteArray};
 use crate::traits::{CryptoComponent, Hash};
+use zeroize::{Zeroize, Zeroizing};
 
 /// BLAKE3 hash implementation
 #[derive(Default, Clone)]
 pub struct Blake3(blake3::Hasher);
+
+impl Drop for Blake3 {
+    fn drop(&mut self) {
+        self.0.zeroize();
+    }
+}
 
 impl CryptoComponent for Blake3 {
     fn name() -> &'static str {
@@ -20,7 +27,8 @@ impl Hash for Blake3 {
     }
 
     fn result(self) -> Self::Output {
-        Self::Output::from_slice(self.0.finalize().as_bytes())
+        let digest = Zeroizing::new(self.0.finalize());
+        Self::Output::from_slice(digest.as_bytes())
     }
 }
 
@@ -30,6 +38,7 @@ mod tests {
 
     #[test]
     fn known_vectors_and_streaming() {
+        assert!(core::mem::needs_drop::<Blake3>());
         assert_eq!(Blake3::name(), "BLAKE3");
         assert_eq!(Blake3::block_len(), 64);
         assert_eq!(Blake3::hash_len(), 32);

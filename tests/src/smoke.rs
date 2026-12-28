@@ -34,6 +34,49 @@ fn smoke_blake3_handshakes() {
 }
 
 #[test]
+fn blake3_snow_interoperability() {
+    const NAME: &str = "Noise_NN_25519_ChaChaPoly_BLAKE3";
+    for clatter_initiates in [true, false] {
+        let mut clatter = NqHandshake::<X25519, ChaChaPoly, Blake3>::new(
+            noise_nn(),
+            b"prologue",
+            clatter_initiates,
+            None,
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        let builder = snow::Builder::new(NAME.parse().unwrap())
+            .prologue(b"prologue")
+            .unwrap();
+        let mut snow = if clatter_initiates {
+            builder.build_responder().unwrap()
+        } else {
+            builder.build_initiator().unwrap()
+        };
+        assert_eq!(clatter.get_name().as_str(), NAME);
+        let mut message = [0; 512];
+        let mut payload = [0; 512];
+        for data in [b"first".as_slice(), b"second".as_slice()] {
+            if clatter.is_write_turn() {
+                let n = clatter.write_message(data, &mut message).unwrap();
+                let n = snow.read_message(&message[..n], &mut payload).unwrap();
+                assert_eq!(&payload[..n], data);
+            } else {
+                let n = snow.write_message(data, &mut message).unwrap();
+                let n = clatter.read_message(&message[..n], &mut payload).unwrap();
+                assert_eq!(&payload[..n], data);
+            }
+        }
+        assert_eq!(
+            clatter.finalize().unwrap().get_handshake_hash().as_slice(),
+            snow.get_handshake_hash()
+        );
+    }
+}
+
+#[test]
 fn role_specific_builder_constructors() {
     type Nq = NqHandshake<X25519, ChaChaPoly, Sha256>;
     type Pq =
