@@ -173,6 +173,7 @@ pub type HybridHandshake<DH, EKEM, SKEM, C, H> =
 ///
 /// This handshake type accepts handshake patterns with both DH and KEM operations.
 /// [`Token::E`]/[`Token::S`] will send/receive both DH and KEM ephemeral/static public keys.
+#[derive(Clone)]
 pub struct HybridHandshakeCore<DH, EKEM, SKEM, C, H, RNG>
 where
     DH: Dh,

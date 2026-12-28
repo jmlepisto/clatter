@@ -28,6 +28,7 @@ pub enum HandshakeStatus {
     Error,
 }
 
+#[derive(Clone)]
 pub(crate) struct HandshakeInternals<C, H, RNG, K, P, EK, EP>
 where
     C: Cipher,
@@ -54,6 +55,7 @@ where
     own_randomness_applied: bool,
 }
 
+#[derive(Clone)]
 struct PskStorage {
     psks: [Option<SensitiveByteArray<[u8; PSK_LEN]>>; MAX_PSKS],
 }

@@ -107,6 +107,7 @@ where
 }
 
 /// Post-quantum Noise handshake core with a generic RNG provider
+#[derive(Clone)]
 pub struct PqHandshakeCore<EKEM, SKEM, C, H, RNG>
 where
     EKEM: Kem,

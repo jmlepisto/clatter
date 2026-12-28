@@ -104,6 +104,7 @@ where
 }
 
 /// Non-post-quantum Noise handshake core with a generic RNG provider
+#[derive(Clone)]
 pub struct NqHandshakeCore<DH, C, H, RNG>
 where
     DH: Dh,
