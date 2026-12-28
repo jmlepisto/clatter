@@ -71,6 +71,7 @@
 //! | `use-chacha20poly1305`    | Enable ChaCha20-Poly1305 cipher                       | yes       |                                                                   |
 //! | `use-sha`                 | Enable SHA-256 and SHA-512 hashing                    | yes       |                                                                   |
 //! | `use-blake2`              | Enable BLAKE2 hashing                                 | yes       |                                                                   |
+//! | `use-blake3`              | Enable BLAKE3 hashing                                 | no        |                                                                   |
 //! | `use-rust-crypto-ml-kem`  | Enable ML-KEM (Kyber) KEMs by RustCrypto              | yes       |                                                                   |
 //! | `use-rust-crypto-hqc-kem` | Enable HQC KEMs by RustCrypto                         | no        | Hazmat only: exposed under [`crypto::hazmat`]                     |
 //! | `std`                     | Enable standard library support                       | yes       | Enables `rand` support and `std` for supported dependencies       |
@@ -223,6 +224,9 @@ pub mod crypto {
         #[cfg_attr(docsrs, doc(cfg(feature = "use-blake2")))]
         #[cfg(feature = "use-blake2")]
         pub use crate::crypto_impl::blake2::{Blake2b, Blake2s};
+        #[cfg_attr(docsrs, doc(cfg(feature = "use-blake3")))]
+        #[cfg(feature = "use-blake3")]
+        pub use crate::crypto_impl::blake3::Blake3;
         #[cfg_attr(docsrs, doc(cfg(feature = "use-sha")))]
         #[cfg(feature = "use-sha")]
         pub use crate::crypto_impl::sha::{Sha256, Sha512};

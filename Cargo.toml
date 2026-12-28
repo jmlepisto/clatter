@@ -46,6 +46,7 @@ std = [
     "alloc",
     "sha2?/std",
     "blake2?/std",
+    "blake3?/std",
     "hqc-kem?/std",
     "zeroize/std",
     "rand",
@@ -65,6 +66,7 @@ rand = ["dep:rand"]
 
 use-sha = ["dep:sha2"]
 use-blake2 = ["dep:blake2"]
+use-blake3 = ["dep:blake3"]
 use-aes-gcm = ["dep:aes-gcm"]
 use-chacha20poly1305 = ["dep:chacha20poly1305"]
 use-rust-crypto-ml-kem = ["dep:ml-kem"]
@@ -90,6 +92,7 @@ zeroize = { version = "1.8.1", default-features = false, features = ["zeroize_de
 # Optional
 aes-gcm = { version = "0.11.1", default-features = false, features = ["aes"], optional = true }
 blake2 = { version = "0.10.6", default-features = false, optional = true }
+blake3 = { version = "1.8.9", default-features = false, features = ["zeroize"], optional = true }
 chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["rand_core"], optional = true }
 ml-kem = { version = "0.3.2", default-features = false, features = ["zeroize"], optional = true }
 hqc-kem = { version = "0.1.0-rc.0", default-features = false, features = ["kgen", "ecap", "dcap"], optional = true }

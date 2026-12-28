@@ -1,6 +1,6 @@
 use clatter::crypto::cipher::{AesGcm, ChaChaPoly};
 use clatter::crypto::dh::{P256, P256C, P384, P384C, P521, P521C, X25519, X448};
-use clatter::crypto::hash::{Blake2b, Blake2s, Sha256, Sha512};
+use clatter::crypto::hash::{Blake2b, Blake2s, Blake3, Sha256, Sha512};
 use clatter::crypto::hazmat::rust_crypto_hqc_kem;
 use clatter::crypto::kem::rust_crypto_ml_kem;
 use clatter::handshakepattern::*;
@@ -16,6 +16,22 @@ use crate::{
 };
 
 const PSKS: &[[u8; 32]] = &[[0; 32], [1; 32], [2; 32], [3; 32]];
+
+#[test]
+fn smoke_blake3_handshakes() {
+    nq_handshake::<X25519, ChaChaPoly, Blake3>(noise_nn());
+    nq_handshake::<X25519, ChaChaPoly, Blake3>(noise_nn_psk2());
+    pq_handshake::<rust_crypto_ml_kem::MlKem512, rust_crypto_ml_kem::MlKem512, AesGcm, Blake3>(
+        noise_pqnn(),
+    );
+    hybrid_handshake::<
+        X25519,
+        rust_crypto_ml_kem::MlKem512,
+        rust_crypto_ml_kem::MlKem512,
+        ChaChaPoly,
+        Blake3,
+    >(noise_hybrid_nn());
+}
 
 #[test]
 fn role_specific_builder_constructors() {
