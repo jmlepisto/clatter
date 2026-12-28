@@ -3,6 +3,8 @@
 // Hashes
 #[cfg(feature = "use-blake2")]
 pub mod blake2;
+#[cfg(feature = "use-blake3")]
+pub mod blake3;
 #[cfg(feature = "use-sha")]
 pub mod sha;
 
