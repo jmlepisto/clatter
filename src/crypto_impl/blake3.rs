@@ -19,7 +19,7 @@ impl CryptoComponent for Blake3 {
 }
 
 impl Hash for Blake3 {
-    type Block = [u8; 64];
+    type Block = SensitiveByteArray<[u8; 64]>;
     type Output = SensitiveByteArray<[u8; 32]>;
 
     fn input(&mut self, data: &[u8]) {
@@ -35,6 +35,12 @@ impl Hash for Blake3 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn block_zeroizes_on_drop() {
+        fn assert_zeroize_on_drop<T: zeroize::ZeroizeOnDrop>() {}
+        assert_zeroize_on_drop::<<Blake3 as Hash>::Block>();
+    }
 
     #[test]
     fn known_vectors_and_streaming() {
