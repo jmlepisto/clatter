@@ -125,6 +125,7 @@ Thus Clatter proposes and uses the following naming scheme:
 | P-384 (compressed SEC1)   | `P384C`       |
 | P-521 (uncompressed SEC1) | `P521`        |
 | P-521 (compressed SEC1)   | `P521C`       |
+| BLAKE3                    | `BLAKE3`      |
 | ML-KEM-512                | `MLKEM512`    |
 | ML-KEM-768                | `MLKEM768`    |
 | ML-KEM-1024               | `MLKEM1024`   |
