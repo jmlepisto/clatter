@@ -49,11 +49,9 @@
 //!
 //! ## Crypto Vendors
 //!
-//! Currently Clatter has frozen the available selection of DH, Cipher and Hash algorithms, but users
-//! of Clatter can select from multiple KEM vendors.
-//!
-//! Concrete implementations of the crypto algorithms are in the [`crypto`] module and it is even
-//! possible to use custom implementations using the definitions in the [`traits`] module.
+//! Clatter presents a selection of concrete implementations for various cryptographic algorithms.
+//! These implementations are available in the [`crypto`] module, and users can also provide custom
+//! implementations by adhering to the traits defined in the [`traits`] module.
 //!
 //! ## Features
 //!
@@ -63,7 +61,7 @@
 //! | Feature flag              | Description                                           | Default   | Details                                                           |
 //! | ---                       | ---                                                   | ---       | ---                                                               |
 //! | `use-25519`               | Enable X25519 DH                                      | yes       |                                                                   |
-//! | `use-448`                 | Enable X448 DH                                        | no        | RustCrypto pre-release                                            |
+//! | `use-448`                 | Enable X448 DH                                        | no        | Hazmat only: exposed under [`crypto::hazmat`]                     |
 //! | `use-p256`                | Enable P-256 DH                                       | no        | Uncompressed `P256` and compressed `P256C` SEC1                   |
 //! | `use-p384`                | Enable P-384 DH                                       | no        | Uncompressed `P384` and compressed `P384C` SEC1                   |
 //! | `use-p521`                | Enable P-521 DH                                       | no        | Uncompressed `P521` and compressed `P521C` SEC1                   |
@@ -201,9 +199,6 @@ pub mod crypto {
         #[cfg_attr(docsrs, doc(cfg(feature = "use-p521")))]
         #[cfg(feature = "use-p521")]
         pub use crate::crypto_impl::nist::{P521, P521C};
-        #[cfg_attr(docsrs, doc(cfg(feature = "use-448")))]
-        #[cfg(feature = "use-448")]
-        pub use crate::crypto_impl::x448::X448;
         #[cfg_attr(docsrs, doc(cfg(feature = "use-25519")))]
         #[cfg(feature = "use-25519")]
         pub use crate::crypto_impl::x25519::X25519;
@@ -244,6 +239,9 @@ pub mod crypto {
         #[cfg_attr(docsrs, doc(cfg(feature = "use-rust-crypto-hqc-kem")))]
         #[cfg(feature = "use-rust-crypto-hqc-kem")]
         pub use crate::crypto_impl::rust_crypto_hqc_kem;
+        #[cfg_attr(docsrs, doc(cfg(feature = "use-448")))]
+        #[cfg(feature = "use-448")]
+        pub use crate::crypto_impl::x448::X448;
     }
 }
 

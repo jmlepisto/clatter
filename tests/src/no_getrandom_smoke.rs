@@ -3,9 +3,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use clatter::bytearray::ByteArray;
 use clatter::crypto::cipher::{AesGcm, ChaChaPoly};
-use clatter::crypto::dh::{P256, P256C, P384, P384C, P521, P521C, X25519, X448};
+use clatter::crypto::dh::{P256, P256C, P384, P384C, P521, P521C, X25519};
 use clatter::crypto::hash::{Blake2b, Blake2s, Sha256, Sha512};
-use clatter::crypto::hazmat::rust_crypto_hqc_kem;
+use clatter::crypto::hazmat::{rust_crypto_hqc_kem, X448};
 use clatter::crypto::kem::rust_crypto_ml_kem;
 use clatter::handshakepattern::*;
 use clatter::traits::{Cipher, Dh, Hash, Kem};

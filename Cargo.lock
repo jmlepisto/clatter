@@ -175,7 +175,7 @@ dependencies = [
 
 [[package]]
 name = "clatter"
-version = "3.0.0"
+version = "3.0.0-pre.1"
 dependencies = [
  "aes-gcm",
  "arrayvec",
@@ -568,9 +568,9 @@ dependencies = [
 
 [[package]]
 name = "hqc-kem"
-version = "0.1.0-rc.0"
+version = "0.1.0-rc.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a17f8c7ca9e20957a346a39a110c8f05a4c9fdb9ce2bb15d08a1a72ecec44710"
+checksum = "567c018731a79927e95c4dd5ff3e0e51b495c12c809d36c6e45d14cfab52ff9d"
 dependencies = [
  "ctutils",
  "pkcs8",

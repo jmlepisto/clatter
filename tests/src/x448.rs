@@ -1,7 +1,7 @@
 use clatter::bytearray::{ByteArray, SensitiveByteArray};
 use clatter::crypto::cipher::ChaChaPoly;
-use clatter::crypto::dh::X448;
 use clatter::crypto::hash::Sha256;
+use clatter::crypto::hazmat::X448;
 use clatter::error::{DhError, HandshakeError};
 use clatter::handshakepattern::noise_nn;
 use clatter::traits::Dh;

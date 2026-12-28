@@ -11,7 +11,7 @@ fn main() {
 
     let mut dhs = HashMap::new();
     dhs.insert("25519", "clatter::crypto::dh::X25519");
-    dhs.insert("448", "clatter::crypto::dh::X448");
+    dhs.insert("448", "clatter::crypto::hazmat::X448");
 
     let mut ciphers = HashMap::new();
     ciphers.insert("ChaChaPoly", "clatter::crypto::cipher::ChaChaPoly");

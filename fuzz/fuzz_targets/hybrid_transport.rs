@@ -2,9 +2,10 @@
 
 use clatter::constants::MAX_MESSAGE_LEN;
 use clatter::crypto::cipher::{AesGcm, ChaChaPoly};
-use clatter::crypto::dh::{X25519, X448};
+use clatter::crypto::dh::X25519;
 use clatter::crypto::hash::{Blake2b, Blake2s, Sha256, Sha512};
 use clatter::crypto::hazmat::rust_crypto_hqc_kem::{Hqc128, Hqc256};
+use clatter::crypto::hazmat::X448;
 use clatter::crypto::kem::rust_crypto_ml_kem::{MlKem1024, MlKem512};
 use clatter::traits::{Cipher, Dh, Hash, Kem};
 use clatter_fuzz::{complete_handshake, hybrid_handshake_patterns, setup_hybrid_handshake};

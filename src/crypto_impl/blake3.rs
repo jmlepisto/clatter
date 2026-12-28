@@ -1,6 +1,7 @@
+use zeroize::{Zeroize, Zeroizing};
+
 use crate::bytearray::{ByteArray, SensitiveByteArray};
 use crate::traits::{CryptoComponent, Hash};
-use zeroize::{Zeroize, Zeroizing};
 
 /// BLAKE3 hash implementation
 #[derive(Default, Clone)]

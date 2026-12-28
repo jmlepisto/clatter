@@ -1,8 +1,9 @@
+use zeroize::Zeroizing;
+
 use crate::KeyPair;
 use crate::bytearray::{ByteArray, SensitiveByteArray};
 use crate::error::{DhError, DhResult};
 use crate::traits::{CryptoComponent, Dh, Rng};
-use zeroize::Zeroizing;
 
 macro_rules! nist_dh {
     ($curve:ident, $name:ident, $protocol:literal, $secret_len:literal, $public_len:literal, $compressed:literal) => {
@@ -28,7 +29,8 @@ macro_rules! nist_dh {
             fn genkey_rng<R: Rng>(
                 rng: &mut R,
             ) -> DhResult<KeyPair<Self::PubKey, Self::PrivateKey>> {
-                use $curve::elliptic_curve::{Generate, sec1::ToSec1Point};
+                use $curve::elliptic_curve::Generate;
+                use $curve::elliptic_curve::sec1::ToSec1Point;
 
                 let secret = loop {
                     let candidate = $curve::SecretKey::generate_from_rng(rng);

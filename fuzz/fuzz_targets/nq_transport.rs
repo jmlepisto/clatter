@@ -2,8 +2,9 @@
 
 use clatter::constants::MAX_MESSAGE_LEN;
 use clatter::crypto::cipher::{AesGcm, ChaChaPoly};
-use clatter::crypto::dh::{X25519, X448};
+use clatter::crypto::dh::X25519;
 use clatter::crypto::hash::{Blake2b, Blake2s, Sha256, Sha512};
+use clatter::crypto::hazmat::X448;
 use clatter::traits::{Cipher, Dh, Hash};
 use clatter_fuzz::{complete_handshake, nq_handshake_patterns, setup_nq_handshake};
 use libfuzzer_sys::fuzz_target;

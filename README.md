@@ -38,8 +38,8 @@ This crate tracks Noise protocol framework **revision 34**. As of now we omit su
 * Deferred pattern support - Can be implemented by the user
 * Fallback pattern support - Can be implemented by the user
 
-X448 is available through the opt-in `use-448` feature. Its RustCrypto implementation is still a pre-release and additional
-caution is advised.
+X448 is available through the opt-in `use-448` feature under `crypto::hazmat`. Its RustCrypto
+implementation is still a pre-release and additional caution is advised.
 
 ### DH extensions
 

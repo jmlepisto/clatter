@@ -1,3 +1,5 @@
+use core::convert::Infallible;
+
 use clatter::bytearray::ByteArray;
 use clatter::crypto::cipher::ChaChaPoly;
 use clatter::crypto::dh::{P256, P256C, P384, P384C, P521, P521C};
@@ -6,7 +8,6 @@ use clatter::error::{DhError, HandshakeError};
 use clatter::handshakepattern::noise_nn;
 use clatter::traits::Dh;
 use clatter::{Handshaker, NqHandshake};
-use core::convert::Infallible;
 
 fn hex(s: &str) -> Vec<u8> {
     let s: String = s.chars().filter(|c| !c.is_whitespace()).collect();
