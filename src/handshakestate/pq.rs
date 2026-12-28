@@ -2,13 +2,12 @@
 
 use core::fmt::Write;
 
-use arrayvec::{ArrayString, ArrayVec};
+use arrayvec::ArrayString;
 
 use super::HandshakeInternals;
 use crate::KeyPair;
 use crate::bytearray::ByteArray;
 use crate::cipherstate::CipherStates;
-use crate::constants::{MAX_PSKS, PSK_LEN};
 use crate::error::{CipherResult, HandshakeError, HandshakeResult, PatternError};
 use crate::handshakepattern::{HandshakePattern, HandshakeType, Token};
 use crate::handshakestate::HandshakeStatus;
@@ -108,7 +107,6 @@ where
 }
 
 /// Post-quantum Noise handshake core with a generic RNG provider
-#[derive(Clone)]
 pub struct PqHandshakeCore<EKEM, SKEM, C, H, RNG>
 where
     EKEM: Kem,
@@ -295,7 +293,7 @@ where
             status,
             initiator_pattern_index: 0,
             responder_pattern_index: 0,
-            psks: ArrayVec::<[u8; PSK_LEN], MAX_PSKS>::new(),
+            psks: super::PskStorage::new(),
             rng: RNG::default(),
             psk_applied: false,
             own_randomness_applied: false,
@@ -387,11 +385,9 @@ where
                     cur += len;
                 }
                 Token::Psk => {
-                    if let Some(psk) = self.internals.psks.pop_at(0) {
-                        self.internals.symmetricstate.mix_key_and_hash(&psk);
-                    } else {
-                        return Err(HandshakeError::PskMissing);
-                    }
+                    let psks = &mut self.internals.psks;
+                    let symmetricstate = &mut self.internals.symmetricstate;
+                    psks.mix_psk(symmetricstate)?;
                     self.internals.psk_applied = true;
                 }
                 Token::Ekem => {
@@ -512,11 +508,9 @@ where
                     self.internals.rs = Some(rs);
                 }
                 Token::Psk => {
-                    if let Some(psk) = self.internals.psks.pop_at(0) {
-                        self.internals.symmetricstate.mix_key_and_hash(&psk);
-                    } else {
-                        return Err(HandshakeError::PskMissing);
-                    }
+                    let psks = &mut self.internals.psks;
+                    let symmetricstate = &mut self.internals.symmetricstate;
+                    psks.mix_psk(symmetricstate)?;
                     self.internals.psk_applied = true;
                 }
                 Token::Ekem => {

@@ -381,20 +381,20 @@ fn dual_layer_handshakes<EKEM: Kem, SKEM: Kem, DH: Dh, C: Cipher, H: Hash>(
         nq_pattern.clone(),
         b"Spinning round and round",
         true,
-        Some(alice_s),
+        Some(alice_s.clone()),
         None,
-        Some(bob_s_pub),
+        Some(bob_s_pub.clone()),
         None,
     )
     .unwrap();
 
     let mut bob_nq = NqHandshake::<DH, C, H>::new(
-        nq_pattern,
+        nq_pattern.clone(),
         b"Spinning round and round",
         false,
-        Some(bob_s),
+        Some(bob_s.clone()),
         None,
-        Some(alice_s_pub),
+        Some(alice_s_pub.clone()),
         None,
     )
     .unwrap();
@@ -417,20 +417,20 @@ fn dual_layer_handshakes<EKEM: Kem, SKEM: Kem, DH: Dh, C: Cipher, H: Hash>(
         pq_pattern.clone(),
         b"Stumbling all around",
         true,
-        Some(alice_keys),
+        Some(alice_keys.clone()),
         None,
-        Some(bob_pub),
+        Some(bob_pub.clone()),
         None,
     )
     .unwrap();
 
     let mut bob_pq = PqHandshake::<EKEM, SKEM, C, H>::new(
-        pq_pattern,
+        pq_pattern.clone(),
         b"Stumbling all around",
         false,
-        Some(bob_keys),
+        Some(bob_keys.clone()),
         None,
-        Some(alice_pub),
+        Some(alice_pub.clone()),
         None,
     )
     .unwrap();
@@ -442,22 +442,63 @@ fn dual_layer_handshakes<EKEM: Kem, SKEM: Kem, DH: Dh, C: Cipher, H: Hash>(
     }
 
     // -- Prepare and verify dual layer handshakes --
-    let alice = DualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(
-        alice_nq.clone(),
-        alice_pq.clone(),
-    );
-    let bob =
-        DualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(bob_nq.clone(), bob_pq.clone());
+    let alice = DualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(alice_nq, alice_pq);
+    let bob = DualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(bob_nq, bob_pq);
     verify_handshake(alice, bob);
 
-    let alice = HybridDualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(
-        alice_nq.clone(),
-        alice_pq.clone(),
-    );
-    let bob = HybridDualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(
-        bob_nq.clone(),
-        bob_pq.clone(),
-    );
+    let mut alice_nq = NqHandshake::<DH, C, H>::new(
+        nq_pattern.clone(),
+        b"Spinning round and round",
+        true,
+        Some(alice_s),
+        None,
+        Some(bob_s_pub),
+        None,
+    )
+    .unwrap();
+    let mut bob_nq = NqHandshake::<DH, C, H>::new(
+        nq_pattern.clone(),
+        b"Spinning round and round",
+        false,
+        Some(bob_s),
+        None,
+        Some(alice_s_pub.clone()),
+        None,
+    )
+    .unwrap();
+    for psk in PSKS {
+        alice_nq.push_psk(psk);
+        bob_nq.push_psk(psk);
+    }
+
+    let mut alice_pq = PqHandshake::<EKEM, SKEM, C, H>::new(
+        pq_pattern.clone(),
+        b"Stumbling all around",
+        true,
+        Some(alice_keys),
+        None,
+        Some(bob_pub),
+        None,
+    )
+    .unwrap();
+    let mut bob_pq = PqHandshake::<EKEM, SKEM, C, H>::new(
+        pq_pattern,
+        b"Stumbling all around",
+        false,
+        Some(bob_keys),
+        None,
+        Some(alice_pub),
+        None,
+    )
+    .unwrap();
+    for psk in PSKS {
+        alice_pq.push_psk(psk);
+        bob_pq.push_psk(psk);
+    }
+
+    let alice =
+        HybridDualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(alice_nq, alice_pq);
+    let bob = HybridDualLayerHandshake::<_, _, _, _, TEST_MESSAGE_BUF_LEN>::new(bob_nq, bob_pq);
     verify_handshake(alice, bob);
 }
 

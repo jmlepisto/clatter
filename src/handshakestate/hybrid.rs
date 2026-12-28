@@ -2,13 +2,12 @@
 
 use core::fmt::Write;
 
-use arrayvec::{ArrayString, ArrayVec};
+use arrayvec::ArrayString;
 
 use super::HandshakeInternals;
 use crate::KeyPair;
 use crate::bytearray::ByteArray;
 use crate::cipherstate::CipherStates;
-use crate::constants::{MAX_PSKS, PSK_LEN};
 use crate::error::{CipherResult, HandshakeError, HandshakeResult, PatternError};
 use crate::handshakepattern::{HandshakePattern, HandshakeType, Token};
 use crate::handshakestate::HandshakeStatus;
@@ -174,7 +173,6 @@ pub type HybridHandshake<DH, EKEM, SKEM, C, H> =
 ///
 /// This handshake type accepts handshake patterns with both DH and KEM operations.
 /// [`Token::E`]/[`Token::S`] will send/receive both DH and KEM ephemeral/static public keys.
-#[derive(Clone)]
 pub struct HybridHandshakeCore<DH, EKEM, SKEM, C, H, RNG>
 where
     DH: Dh,
@@ -379,7 +377,7 @@ where
             status,
             initiator_pattern_index: 0,
             responder_pattern_index: 0,
-            psks: ArrayVec::<[u8; PSK_LEN], MAX_PSKS>::new(),
+            psks: super::PskStorage::new(),
             rng: RNG::default(),
             psk_applied: false,
             own_randomness_applied: false,
@@ -537,11 +535,9 @@ where
                     cur += kem_len;
                 }
                 Token::Psk => {
-                    if let Some(psk) = self.dh_internals.psks.pop_at(0) {
-                        self.dh_internals.symmetricstate.mix_key_and_hash(&psk);
-                    } else {
-                        return Err(HandshakeError::PskMissing);
-                    }
+                    let psks = &mut self.dh_internals.psks;
+                    let symmetricstate = &mut self.dh_internals.symmetricstate;
+                    psks.mix_psk(symmetricstate)?;
                     self.dh_internals.psk_applied = true;
                 }
                 t @ (Token::EE | Token::ES | Token::SE | Token::SS) => {
@@ -689,11 +685,9 @@ where
                     self.kem_rs = Some(rs_kem);
                 }
                 Token::Psk => {
-                    if let Some(psk) = self.dh_internals.psks.pop_at(0) {
-                        self.dh_internals.symmetricstate.mix_key_and_hash(&psk);
-                    } else {
-                        return Err(HandshakeError::PskMissing);
-                    }
+                    let psks = &mut self.dh_internals.psks;
+                    let symmetricstate = &mut self.dh_internals.symmetricstate;
+                    psks.mix_psk(symmetricstate)?;
                     self.dh_internals.psk_applied = true;
                 }
                 t @ (Token::EE | Token::ES | Token::SE | Token::SS) => {
