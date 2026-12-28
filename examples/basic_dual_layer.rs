@@ -4,50 +4,26 @@ use clatter::crypto::hash::Sha512;
 use clatter::crypto::kem::rust_crypto_ml_kem::MlKem512;
 use clatter::handshakepattern::{noise_nn, noise_pqnn};
 use clatter::traits::Handshaker;
-use clatter::{DualLayerHandshake, NqHandshake, PqHandshake};
+use clatter::{DualLayerHandshake, NqHandshake, NqHandshakeParams, PqHandshake, PqHandshakeParams};
 
 fn main() {
-    let alice_nq = NqHandshake::<X25519, ChaChaPoly, Sha512>::new(
-        noise_nn(),
-        &[],
-        true,
-        None,
-        None,
-        None,
-        None,
+    let alice_nq = NqHandshake::<X25519, ChaChaPoly, Sha512>::new_with_params(
+        NqHandshakeParams::new_initiator(noise_nn()),
     )
     .unwrap();
 
-    let bob_nq = NqHandshake::<X25519, ChaChaPoly, Sha512>::new(
-        noise_nn(),
-        &[],
-        false,
-        None,
-        None,
-        None,
-        None,
+    let bob_nq = NqHandshake::<X25519, ChaChaPoly, Sha512>::new_with_params(
+        NqHandshakeParams::new_responder(noise_nn()),
     )
     .unwrap();
 
-    let alice_pq = PqHandshake::<MlKem512, MlKem512, ChaChaPoly, Sha512>::new(
-        noise_pqnn(),
-        &[],
-        true,
-        None,
-        None,
-        None,
-        None,
+    let alice_pq = PqHandshake::<MlKem512, MlKem512, ChaChaPoly, Sha512>::new_with_params(
+        PqHandshakeParams::new_initiator(noise_pqnn()),
     )
     .unwrap();
 
-    let bob_pq = PqHandshake::<MlKem512, MlKem512, ChaChaPoly, Sha512>::new(
-        noise_pqnn(),
-        &[],
-        false,
-        None,
-        None,
-        None,
-        None,
+    let bob_pq = PqHandshake::<MlKem512, MlKem512, ChaChaPoly, Sha512>::new_with_params(
+        PqHandshakeParams::new_responder(noise_pqnn()),
     )
     .unwrap();
 

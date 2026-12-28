@@ -1,12 +1,12 @@
 use core::convert::Infallible;
 
 // In no-std environments where getrandom is not supported we must use the lower level XXHandshakeCore structs
-use clatter::NqHandshakeCore;
 use clatter::crypto::cipher::ChaChaPoly;
 use clatter::crypto::dh::X25519;
 use clatter::crypto::hash::Sha512;
 use clatter::handshakepattern::noise_xx;
 use clatter::traits::{Dh, Handshaker};
+use clatter::{NqHandshakeCore, NqHandshakeParams};
 
 // You'll have to define your own bindings to your platform RNG services if you do not wish to add support for getrandom.
 // Usually this is NOT the smartest way to go, but you should rather consider adding bindings for getrandom, which will handle
@@ -42,24 +42,18 @@ fn main() {
     let alice_s = X25519::genkey_rng(&mut rng_alice).unwrap();
     let bob_s = X25519::genkey_rng(&mut rng_bob).unwrap();
 
+    let alice_params = NqHandshakeParams::new_initiator(noise_xx()).with_s(alice_s);
     let mut alice = NqHandshakeCore::<
         X25519,
         ChaChaPoly,
         Sha512,
         /* Here we instruct the handshaker to use our RNG */ MyRng,
-    >::new(noise_xx(), &[], true, Some(alice_s), None, None, None)
+    >::new_with_params(alice_params)
     .unwrap();
 
-    let mut bob = NqHandshakeCore::<X25519, ChaChaPoly, Sha512, MyRng>::new(
-        noise_xx(),
-        &[],
-        false,
-        Some(bob_s),
-        None,
-        None,
-        None,
-    )
-    .unwrap();
+    let bob_params = NqHandshakeParams::new_responder(noise_xx()).with_s(bob_s);
+    let mut bob =
+        NqHandshakeCore::<X25519, ChaChaPoly, Sha512, MyRng>::new_with_params(bob_params).unwrap();
 
     // Handshake message buffers
     let mut buf_alice = [0u8; 4096];
