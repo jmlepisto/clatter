@@ -1,11 +1,11 @@
 use core::str;
 
-use clatter::NqHandshake;
 use clatter::crypto::cipher::ChaChaPoly;
 use clatter::crypto::dh::X25519;
 use clatter::crypto::hash::Sha512;
 use clatter::handshakepattern::noise_xx_psk3;
 use clatter::traits::{Dh, Handshaker};
+use clatter::{NqHandshake, NqHandshakeParams};
 
 /// Pre-shared key (PSK)
 const PSK: &[u8] = b"Trapped inside this Octavarium!!";
@@ -15,27 +15,12 @@ fn main() {
     let alice_s = X25519::genkey().unwrap();
     let bob_s = X25519::genkey().unwrap();
 
-    let mut alice = NqHandshake::<X25519, ChaChaPoly, Sha512>::new(
-        noise_xx_psk3(),
-        &[],
-        true,
-        Some(alice_s),
-        None,
-        None,
-        None,
-    )
-    .unwrap();
+    let alice_params = NqHandshakeParams::new_initiator(noise_xx_psk3()).with_s(alice_s);
+    let mut alice =
+        NqHandshake::<X25519, ChaChaPoly, Sha512>::new_with_params(alice_params).unwrap();
 
-    let mut bob = NqHandshake::<X25519, ChaChaPoly, Sha512>::new(
-        noise_xx_psk3(),
-        &[],
-        false,
-        Some(bob_s),
-        None,
-        None,
-        None,
-    )
-    .unwrap();
+    let bob_params = NqHandshakeParams::new_responder(noise_xx_psk3()).with_s(bob_s);
+    let mut bob = NqHandshake::<X25519, ChaChaPoly, Sha512>::new_with_params(bob_params).unwrap();
 
     // Both parties have the PSK
     alice.push_psk(PSK);
